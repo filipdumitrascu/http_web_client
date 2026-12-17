@@ -1,4 +1,4 @@
-/* 323CA Dumitrascu Filip-Teodor */
+/* Dumitrascu Filip-Teodor */
 #include "requests.hpp"
 
 string_t get_delete_request(const string_t &type, const string_t host,

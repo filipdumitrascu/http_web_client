@@ -1,4 +1,4 @@
-/* 323CA Dumitrascu Filip-Teodor */
+/* Dumitrascu Filip-Teodor */
 #ifndef _REQUESTS_
 #define _REQUESTS_
 

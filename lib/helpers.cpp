@@ -1,4 +1,4 @@
-/* 323CA Dumitrascu Filip-Teodor */
+/* Dumitrascu Filip-Teodor */
 #include "helpers.hpp"
 
 void handle_stdin_command(int epoll_fd, int &sock_fd, command_t &cmd_type,

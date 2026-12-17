@@ -1,35 +1,40 @@
-# Http Web Client
-The project aims to realize the connection between an http client and a server simulating an online book library.
-##### Contributor: Dumitrascu Filip-Teodor
+# http_web_client
 
-## Content
-0. [Server](#server)
-1. [Client](#client)
-2. [JSON](#json)
-3. [Epoll](#epoll)
+A command-line HTTP client in C++ for a REST API of an online library. It writes the HTTP requests
+by hand over TCP sockets, keeps the session with a cookie, authenticates with a JWT, and exchanges
+JSON with the server.
 
-## Server
-Already implemented can be found by connection details at HOST: 34.246.184.49 and PORT: 8080. It has the following features:
--   register: register an user
--   login: login a user
--   enter_library: request access to the library 
--   get_books: request all books on the server
--   get_book: request information about a book
--   add_book: add a book
--   delete_book: delete a book
--   logout: log the user out
--   exit: exit the program
+> The server was provided; this repository is the client.
 
-## Client
-The main logic behind the project, the client is implemented to take
-into account 2 main actions:
-- receiving input from the stdin, validating and sending a corresponding request to the server
-- receiving the response from the server and displaying a response to the user
+## Commands
 
-Requests are sent only after the orders are validated and the buffer received from the server is parsed to display an appropriate message to the client. Commands are grouped and managed according to the request they have to make (enter_library, get_book, get_books, logout - GET; delete - DELETE; register, login, add_book - POST).
+| Command | Request | What it does |
+|---|---|---|
+| `register` | `POST` | create an account |
+| `login` | `POST` | log in; the server's `Set-Cookie` is kept for the session |
+| `enter_library` | `GET` | get a JWT that grants access to the library |
+| `get_books` | `GET` | list all books |
+| `get_book` | `GET` | show one book by ID |
+| `add_book` | `POST` | add a book |
+| `delete_book` | `DELETE` | delete a book by ID |
+| `logout` | `GET` | end the session |
+| `exit` | | close the client |
 
-## JSON
-Parser used to get strings from json format. After the validation of book or user, their details are inserted into the object and it is serialized to the request content.
+## How it works
 
-## Epoll
-Although it is known every time the client receives input from the stdin and after that data from the server, the use of an epoll is beneficial from the following point of view: if the input entered by the user is invalid, a http request will not be sent to the server (it would not make sense to send it knowing ths client will receive an error code 400). So the next action that will happen for the client will also be done by stdin (reentering a hopefully valid request). The lack of IO multiplexing would have continued the scenario on waiting for a response from the server, an action that makes no sense because the client did not send any request.
+- **Requests built by hand:** request line, headers and body are written as text over a TCP
+  socket, with `Cookie:` for the session and `Authorization: Bearer <token>` for the library.
+- **Validation before sending:** each command's input (user names, book fields, IDs) is checked
+  first, so an invalid command never reaches the server.
+- **JSON:** request bodies are built and responses parsed with
+  [nlohmann/json](https://github.com/nlohmann/json).
+- **epoll on stdin and the socket:** after an invalid command the client goes straight back to
+  reading input, instead of blocking on a response that will never come.
+- **Responses:** the status code and JSON body are turned into a readable message for the user.
+
+## Build and run
+
+```bash
+make
+./client
+```

@@ -1,4 +1,4 @@
-/* 323CA Dumitrascu Filip-Teodor */
+/* Dumitrascu Filip-Teodor */
 #include "helpers.hpp"
 
 int main(int argc, char *argv[])
